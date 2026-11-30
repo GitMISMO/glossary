@@ -447,7 +447,10 @@ button.lnk{background:none;border:0;padding:0;font:inherit;color:var(--accent);c
 .gh-node.go small,.gh-node.ask small{color:inherit;opacity:.8} .gh-node.dk{background:#0F314C;color:#fff;border-color:#0F314C} .gh-node.dk small{color:#a9c7dc}
 .gh-arr{color:var(--ink-3);font-weight:800} .gh-split{display:flex;flex-direction:column;gap:6px}
 @media (max-width:900px){ .gh-grid{grid-template-columns:1fr} }
+.ver{display:block;padding:8px 12px 2px;font-size:11px;line-height:1.3;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}@media(max-width:860px){.ver{display:none}}
+.gh-conn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:10px}.gh-conn h3{margin:0 0 8px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}@media(max-width:900px){.gh-conn{grid-template-columns:1fr}}
 </style>
+<script src="version-stamp.js" defer></script>
 </head>
 <body>
 <!-- The Business Glossary Console (Sept 2026 redesign). Same data layer, draft file and local
@@ -511,7 +514,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
   <div class="rfoot"><nav>
     <button type="button" id="helpBtn" data-view="help" data-hq="help" title="Help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 014.8 1c0 1.7-2.4 2.1-2.4 3.7M12 17.2h.01"/></svg><span>Help</span></button>
     <button type="button" id="themeBtn" title="Dark mode"><svg class="i" viewBox="0 0 24 24" id="themeIcon"><path d="M12 3a6.4 6.4 0 009 9 9 9 0 11-9-9z"/></svg><span id="themeLbl">Dark Mode</span></button>
-  </nav></div>
+  </nav><span class="ver" data-version-stamp></span></div>
 </aside>
 
 <main id="main"></main>
@@ -2664,6 +2667,11 @@ const HELP={what:'The Business Glossary defines MISMO’s terms. The public glos
      ['Search a term, a phrase or an acronym; the list narrows as you type. Under the box, choose Term Names Only or Definitions Only to narrow where it looks.','Browse by letter with the A to Z bar.','Narrow the list by term type, focus area or source.',
       'Open a term for its full definition and classifications. Each term has its own link to share.','Suggest a new term, or a clearer definition, with Suggest a Term.'],
      ['The public glossary has a guided tour: Start the Guided Tour at the top of the page.','Members can download the full glossary in Excel.']]]};
+/* How It Connects (CN-008), from the README and the MISMO Connections Map. */
+const CONNECTS=[
+  ['What It Reads',[['This repository, through the save relay:','the published glossary (data/glossary.json) and your draft (.console/draft.json), which saves every day.'],['Your sign-in:','who can open the console and who can publish, from People & Access.']]],
+  ['What It Sends',[['To the website\u2019s Glossary page:','each publish, which www.mismo.org/glossary loads through embed.js within a few minutes.'],['To the glossary workbook:','each publish rebuilds it from the version published.']]],
+  ['What Drives What',[['Publishing','commits data/glossary.json; GitHub checks it before it goes out, so the website only ever shows a glossary that passed.'],['The draft','is yours until you publish: nothing in it reaches the website.']]]];
 function renderHelp(M){
   const R=HELP.roles[helpRole]||HELP.roles[0], node=x=>`<div class="gh-node ${x[2]||''}">${esc(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:''}</div>`;
   M.innerHTML=`<div class="page gh"><header class="gh-band"><div class="gh-ey">Help</div><h1>How the Business Glossary Works</h1><p>For each person who uses it: pick who you are. Questions: Perry Williams.</p>
@@ -2671,7 +2679,8 @@ function renderHelp(M){
     <div class="gh-grid"><section class="gh-card"><h2>${esc(R[0])}: What You Do Here</h2><p class="gh-who">${esc(R[1])}</p><ol class="gh-steps">${R[2].map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></section>
       <section class="gh-card"><h2>Good to Know</h2><ul class="gh-good">${R[3].concat(['Back goes to the last page you were on and closes an open panel first; it never undoes a change.']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h2 class="more">What This Is</h2><p class="gh-what">${esc(HELP.what)}</p>
         <div class="gh-q">Something missing or unclear? Tell <b>Perry Williams</b> (<a href="mailto:pwilliams@mba.org">pwilliams@mba.org</a>).</div></section></div>
-    <section class="gh-card" style="margin-top:16px"><h2>How a Change Gets Published</h2><div class="gh-flow">${HELP.flow.map(x=>Array.isArray(x[0])?`<div class="gh-split">${x.map(node).join('')}</div>`:node(x)).join('<span class="gh-arr" aria-hidden="true">→</span>')}</div></section></div>`;
+    <section class="gh-card" style="margin-top:16px"><h2>How a Change Gets Published</h2><div class="gh-flow">${HELP.flow.map(x=>Array.isArray(x[0])?`<div class="gh-split">${x.map(node).join('')}</div>`:node(x)).join('<span class="gh-arr" aria-hidden="true">→</span>')}</div></section>
+    <section class="gh-card" style="margin-top:16px"><h2>How It Connects</h2><p class="gh-who">What the console reads, what it sends, and what drives what.</p><div class="gh-conn">${CONNECTS.map(c=>`<div><h3>${esc(c[0])}</h3><ul class="gh-good">${c[1].map(x=>`<li><b>${esc(x[0])}</b> ${esc(x[1])}</li>`).join('')}</ul></div>`).join('')}</div></section></div>`;
   M.querySelectorAll('[data-hrole]').forEach(b=>{ b.addEventListener('click',()=>{ helpRole=+b.dataset.hrole; renderHelp(M); const f=M.querySelector(`[data-hrole="${helpRole}"]`); if(f) f.focus(); });
     b.addEventListener('keydown',ev=>{ if(ev.key!=='ArrowRight'&&ev.key!=='ArrowLeft') return; ev.preventDefault(); helpRole=(helpRole+1)%HELP.roles.length; renderHelp(M); const f=M.querySelector(`[data-hrole="${helpRole}"]`); if(f) f.focus(); }); });
 }
