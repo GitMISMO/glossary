@@ -2,6 +2,7 @@
 
 One line per change people would notice, newest first.
 
+- 2026-11-30: When GitHub's hourly limit is reached, the console says so plainly and when to save again; nothing is lost (CN-014).
 - 2026-11-30: Automatic checks on every change in GitHub (scripts, no keys, the console's Back button); the public page tells Team HQ its color (CN-008).
 - 2026-11-30: In the console, the browser's Back button goes to the last page you were on and closes an open term or dialog first (CN-033).
 - 2026-11-30: The console masthead matches the other MISMO tools, so the MISMO logo sits in the same spot in every tool (CN-053).

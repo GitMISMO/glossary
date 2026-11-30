@@ -1676,6 +1676,7 @@ async function relayFetch(path, opts={}){
     const msg = r.status===401 ? ((repo && repo.viaSession) ? 'Your sign-in has expired. Sign in again to save online.' : 'That email and password were not recognised.')
       : r.status===403 && code==='PATH_NOT_WRITABLE' ? `The saving service refused to change ${body.path}.`
       : r.status===409 ? 'Someone else saved while you were working. Reload before publishing.'
+      : r.status===429 ? 'GitHub\u2019s hourly limit for MISMO\u2019s tools has been reached'+(body?.resetAt?', until about '+new Date(body.resetAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'')+'. Nothing was lost: your work stays in this browser; save again then.'
       : body?.message || `The saving service returned ${r.status}${code?' ('+code+')':''}.`;
     const e=new Error(msg); e.status=r.status; e.code=code; throw e;
   }
