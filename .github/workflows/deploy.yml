@@ -141,7 +141,8 @@ jobs:
           cp -r console-next _site/
 
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      # v4: with the v3 upload, deploy-pages began finding no github-pages artifact (30 Nov 2026)
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deployment
