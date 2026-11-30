@@ -94,6 +94,8 @@ python3 tools/build-embed.py && python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
+The console's Back button check (CN-033): `node tools/check-back.mjs` (headless Chromium; `BACK_JS=<path>` uses a local copy of /assets/back.js).
+
 ## Console storage
 
 The console's working draft lives in **IndexedDB, scoped per origin**. A draft built up
