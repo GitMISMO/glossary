@@ -2,6 +2,7 @@
 
 One line per change people would notice, newest first.
 
+- 2026-11-30: System Health in the console (under Glossary): whether saving works, whether the automatic checks pass, when the glossary last reached the website, the connections, and failed runs in the last 30 days (CN-008).
 - 2026-11-30: In the console, a version stamp at the foot of the left menu and a How It Connects section in Help: what it reads, what it sends and what drives what (CN-008).
 - 2026-11-30: The console's buttons, tags and count badges have squared-off corners instead of pill shapes, and nothing in it uses a monospace font (CN-008).
 - 2026-11-30: When GitHub's hourly limit is reached, the console says so plainly and when to save again; nothing is lost (CN-014).
