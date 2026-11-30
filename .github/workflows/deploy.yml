@@ -7,8 +7,8 @@ name: Deploy
 # docs/deployment.md for what needs provisioning. When AWS is ready, set
 # DEPLOY_TARGET to "aws" in the repository variables. Nothing else changes.
 #
-# The console (console/) is deliberately NOT deployed. It is an unauthenticated
-# editing tool containing the whole glossary. See docs/deployment.md.
+# The console (console/) is deployed beside the page. It saves only through MISMO's save relay, which checks the
+# person's sign-in and holds the only GitHub credential, so on its own it is a read-only view of a public glossary.
 
 # The test copy (CN-008): a push to the test branch publishes it at /glossary/test/ (the public page and the console,
 # marked by tools/mark-test-copy.py so nothing saves), beside the live site, which always comes from main. Publishing a
