@@ -94,7 +94,7 @@ python3 tools/build-embed.py && python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-The console's Back button check (CN-033): `node tools/check-back.mjs` (headless Chromium; `BACK_JS=<path>` uses a local copy of /assets/back.js).
+The console's Back button check (CN-033): `node tools/check-back.mjs` (headless Chromium; `BACK_JS=<path>` uses a local copy of /assets/back.js). It also fails if the page safety list refuses anything the console loads.
 
 ## Console storage
 
