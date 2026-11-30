@@ -2,6 +2,7 @@
 
 One line per change people would notice, newest first.
 
+- 2026-11-30: A page safety list on the console: the browser only loads code from, and only sends data to, the places it needs (CN-008).
 - 2026-11-30: The public glossary page uses the shared site header and footer, the same as every public page outside Higher Logic, instead of its own copies (CN-008).
 - 2026-11-30: System Health in the console (under Glossary): whether saving works, whether the automatic checks pass, when the glossary last reached the website, the connections, and failed runs in the last 30 days (CN-008).
 - 2026-11-30: In the console, a version stamp at the foot of the left menu and a How It Connects section in Help: what it reads, what it sends and what drives what (CN-008).

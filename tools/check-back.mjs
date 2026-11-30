@@ -3,7 +3,7 @@
    1. two menu pages, Back returns to the first, Forward goes again;
    2. open a term in Terms: Back closes it and stays on Terms;
    3. open a term and close it with Escape: Back goes straight to the page before;
-   4. no page errors.
+   4. no page errors, and nothing refused by the page safety list.
    Run: node tools/check-back.mjs   (needs playwright: NODE_PATH=<global node_modules> if it isn't installed here) */
 import { createServer } from 'http';
 import { readFileSync, existsSync, statSync } from 'fs';
@@ -32,6 +32,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const pg = await b.newPage({ viewport: { width: 1360, height: 900 } });
 pg.on('pageerror', e => { if (!/ResourcesSession|is not a function|Cannot read properties of undefined/.test(e.message)) errors.push(e.message); });
+  pg.on('console', m => { if (/Content Security Policy|Refused to/.test(m.text())) errors.push('safety list refused: ' + m.text().slice(0, 160)); });
 await pg.route(/lambda-url|api\.github\.com|fonts\.g/, r => r.fulfill({ status: 404, body: '{}' }));
 const cur = () => pg.evaluate(() => { const b = document.querySelector('nav button[data-hq][aria-current]'); return b ? b.getAttribute('data-hq') : ''; });
 const selected = () => pg.evaluate(() => !!document.querySelector('#items .item[aria-current]'));
