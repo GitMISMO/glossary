@@ -10,9 +10,12 @@ name: Deploy
 # The console (console/) is deliberately NOT deployed. It is an unauthenticated
 # editing tool containing the whole glossary. See docs/deployment.md.
 
+# The test copy (CN-008): a push to the test branch publishes it at /glossary/test/ (the public page and the console,
+# marked by tools/mark-test-copy.py so nothing saves), beside the live site, which always comes from main. Publishing a
+# change is one step, test onto main (git push origin test:main); rolling back is a revert on main.
 on:
   push:
-    branches: [main]
+    branches: [main, test]
     paths-ignore:
       # The console commits the facilitator's work in progress here every hour
       # during an editing session. It is not part of the site, so rebuilding for
@@ -114,6 +117,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: test
+          path: .test-src
 
       - name: Stage site files
         run: |
@@ -139,6 +149,15 @@ jobs:
           cp -r console-classic _site/
           # The preview address from Sept 28, 2026, now forwarding to console/.
           cp -r console-next _site/
+          # The test copy, from the test branch, at /test/ (when the branch exists).
+          if [ -f .test-src/index.html ]; then
+            mkdir -p _site/test
+            cp .test-src/index.html _site/test/
+            cp -r .test-src/data _site/test/
+            (cd .test-src && python3 tools/build-embed.py ../_site/test)
+            cp -r .test-src/console _site/test/
+            python3 tools/mark-test-copy.py _site/test
+          fi
 
       - uses: actions/configure-pages@v5
       # v4: with the v3 upload, deploy-pages began finding no github-pages artifact (30 Nov 2026)

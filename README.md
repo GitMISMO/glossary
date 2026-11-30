@@ -94,6 +94,8 @@ python3 tools/build-embed.py && python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
+The test copy (CN-008): push to the `test` branch and it publishes at resources.mismo.org/glossary/test/ (the public page and the console), marked by `tools/mark-test-copy.py` so nothing saves there. When it looks right, publish in one step with `git push origin test:main`; roll back with a revert on main.
+
 The console's Back button check (CN-033): `node tools/check-back.mjs` (headless Chromium; `BACK_JS=<path>` uses a local copy of /assets/back.js). It also fails if the page safety list refuses anything the console loads.
 
 ## Console storage
