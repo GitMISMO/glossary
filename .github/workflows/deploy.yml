@@ -164,7 +164,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      # GitHub's artifact service sometimes can't find the upload it just took ("No artifacts named github-pages",
+      # Nov 30, 2026), so a failed deployment waits a minute and tries once more before the run fails.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait a minute before trying the deployment again
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_again
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
   # -------------------------------------------------------- AWS S3 + CloudFront
