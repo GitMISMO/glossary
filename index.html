@@ -10,15 +10,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-<style>html,body{margin:0;padding:0;background:#fff}</style>
+<style>html,body{margin:0;padding:0;background:#fff;font-family:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif}</style>
 </head>
 <body>
+<script src="https://resources.mismo.org/site-chrome/mm-header.js"></script>
 <!-- The public MISMO Business Glossary, standalone (until it moves to www.mismo.org/glossary). The glossary itself is
      src/glossary.js and src/glossary.css, built by tools/build-embed.py into the same files mismo.org loads through
-     embed.js; this page mounts them with its own copy of the website header and footer. To work on it locally:
-     python3 tools/build-embed.py && python3 -m http.server 8000. See docs/embed.md. -->
+     embed.js. The header and footer are the shared site ones (site-chrome, owned by the website's Claude), as on every
+     public page outside Higher Logic (BUILD-STANDARDS.md, CN-008), so the glossary is mounted as on mismo.org and draws
+     neither. To work on it locally: python3 tools/build-embed.py && python3 -m http.server 8000. See docs/embed.md. -->
 <div id="mm-glossary"></div>
 <script src="embed.js"></script>
-<script>MISMO_GLOSSARY.mount(document.getElementById('mm-glossary'), {embedded: false});</script>
+<script>MISMO_GLOSSARY.mount(document.getElementById('mm-glossary'), {embedded: true});</script>
+<script src="https://resources.mismo.org/site-chrome/mm-footer.js"></script>
 </body>
 </html>
