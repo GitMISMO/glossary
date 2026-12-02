@@ -57,3 +57,6 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.48.2 > /dev/null
           npx playwright install --with-deps chromium > /dev/null
           node tools/check-back.mjs
+
+      - name: Publishing keeps Staging
+        run: node tools/check-publish-keeps-staging.mjs

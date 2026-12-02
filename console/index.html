@@ -1945,11 +1945,14 @@ async function repoPublish(note){
       termType:r.TermType,focusArea:r.FocusArea,
       aka:splitMulti(r.AKA),related:splitMulti(r.Related)}))
   },null,0).replace(/\},\{"id"/g,'},\n{"id"');   // one term per line, for readable diffs
+  /* A publish empties the draft, not Staging (Perry, 2 Dec 2026): staged term and classification changes are written
+     back as they are, so every browser still sees them for the next version. */
+  const stN=Object.keys(staged).length;
   const empty=JSON.stringify({format:1,app:'mismo-glossary-console',
-    savedAt:new Date().toISOString(),note:'No changes since the last published version.',
-    summary:{added:0,edited:0,removed:0,staged:0,nextVersion:version+1},
+    savedAt:new Date().toISOString(),note:'No changes since the last published version.'+(stN||vocabPending.length?' Staging is kept for the next one.':''),
+    summary:{added:0,edited:0,removed:0,staged:stN,nextVersion:version+1},
     diff:{added:[],edited:[],removed:[]},
-    vocab,vocabLog:[],vocabPending:[],staged:{},resolved,touched:{},releases,version:version+1,fixCount,newCounter});
+    vocab,vocabLog:[],vocabPending,staged,resolved,touched:{},releases,version:version+1,fixCount,newCounter});
   /* The reference file is rebuilt from the vocabulary and published in the
      same commit as the glossary, so the site can never show a classification
      list that disagrees with the terms.
@@ -2663,7 +2666,7 @@ const HELP={what:'The Business Glossary defines MISMO’s terms. The public glos
       'Bring in a batch of changes with Import, from an Excel workbook. It lands in Staging too.',
       'In Staging, the checks run over everything staged. Applying moves it into the draft and saves the draft online, so everyone signed in works from the same copy.',
       'Work through Needs a Decision (terms with a problem to resolve) and Suggestions sent in from the public glossary.',
-      'In Draft & Publish, publish the next version: its number (like 2026.01), whether it’s out for a 30-Day Comment Period or Final, and its Version History wording.',
+      'In Draft & Publish, publish the next version: its number (like 2026.01), whether it’s out for a 30-Day Comment Period or Final, and its Version History wording. Only the draft is published; anything still in Staging stays there for the next version.',
       'Download each version’s release workbook from Versions.'],
      ['Click a term to open it beside the list; click it again, or press Esc, to close it. Press / to search.',
       'Backups keeps earlier copies of the draft you can go back to.',
@@ -3618,7 +3621,7 @@ function renderPublish(M,c){
     <header class="mast"><div><div class="eyebrow">Draft</div><h2>${d.total?`${n(d.total)} change${d.total===1?'':'s'} since ${esc(sinceLabel())}`:`The draft matches ${esc(sinceLabel())}`}</h2>
       <div class="sub">Everything applied from staging and not yet published. Each apply saves the draft online, so this is what everyone signed in sees. ${saved} Publishing makes it the next version of the public glossary.</div></div>
       ${vo?'':`<button class="btn p" type="button" id="pubBtn"${d.total||net.length?'':' disabled'}>Publish this version</button>`}</header>
-    ${blockers.length&&(d.total||net.length)?`<div class="banner warn"><span>${blockers.join(' and ')} ${blockers.length>1||/s$/.test(blockers[0])?'are':'is'} waiting in Staging. Apply or discard ${blockers.length>1?'them':'it'} before publishing, so the version matches what was reviewed.</span><button class="btn sm" type="button" data-go="staging">Open Staging</button></div>`:''}
+    ${blockers.length&&(d.total||net.length)?`<div class="banner info"><span>${blockers.join(' and ')} ${blockers.length>1||/s$/.test(blockers[0])?'are':'is'} in Staging. ${blockers.length>1||/s$/.test(blockers[0])?'They aren’t':'It isn’t'} part of this version: publishing leaves ${blockers.length>1||/s$/.test(blockers[0])?'them':'it'} in Staging for the next one.</span><button class="btn sm" type="button" data-go="staging">Open Staging</button></div>`:''}
     <div class="vt" role="group" aria-label="Which changes">${order.map(k=>`<button type="button" data-dt="${k}" aria-pressed="${dtab===k}">${kinds[k].label} <small>${n(kinds[k].items.length)}</small></button>`).join('')}</div>
     <div class="card">${d.total||net.length?(slice.map(K.row).join('')||`<div class="empty">Nothing ${K.label.toLowerCase()} since ${esc(sinceLabel())}.</div>`)
       :'<div class="empty">Nothing has been applied since the last version. Stage changes on Terms, then apply them from Staging.</div>'}</div>
@@ -3673,14 +3676,19 @@ function publishDialog(){
   const d=draftD();
   if(viewOnly()) return;
   if(repo&&repoState?.ok&&repoState.behind) return say('Load the newer draft first',`A newer draft was saved${repoState.remoteEditor?` by ${esc(repoState.remoteEditor)}`:''}${repoState.remoteSavedAt?` on ${esc(whenShort(repoState.remoteSavedAt))}`:''}, and this browser has not loaded it. Publishing now would overwrite work that is already saved.`);
-  if(Object.keys(staged).length||vocabPending.length) return say('Apply or discard staged changes first','Staging still holds changes that are not in the draft. Apply or discard them, so the published version matches what was reviewed.');
+  /* Staging is kept, not a reason to stop (Perry, 2 Dec 2026): the glossary group publishes the draft while it works on
+     the next version in Staging. Only the draft is published; staged term and classification changes stay in Staging,
+     in this browser and in the online draft written with the publish (repoPublish). */
   if(!repo||!repoState?.ok) return say('Not connected',`The saving service is not connected, so nothing can be published. ${esc(repoState?.error||'')}`);
   const net=netV();
   if(!d.total&&!net.length) return;
   const linkOnly=d.edited.filter(x=>x.fields.every(f=>isLink(f))).length;
+  const stT=Object.keys(staged).length, stV=vocabPending.length;
+  const keeps=[stT?`${n(stT)} term change${stT===1?'':'s'}`:'',stV?`${n(stV)} classification change${stV===1?'':'s'}`:''].filter(Boolean).join(' and ');
   const today=todayISO();
   dialog({title:'Publish a new version',ok:'Publish',wide:true,
     body:`<p style="margin:0">${n(d.added.length)} added · ${n(d.edited.length)} edited · ${n(d.removed.length)} removed${net.length?` · ${n(net.length)} classification change${net.length===1?'':'s'}`:''}. The public glossary shows this version a minute or two after it is published, and a change-set CSV downloads as the record of what changed.</p>
+      ${keeps?`<p style="margin:0;color:var(--ink-2)">Staging keeps its ${keeps}. They aren’t published with this version.</p>`:''}
       ${linkOnly?`<p style="margin:0;color:var(--ink-2)">${n(linkOnly)} of the edits change only also-known-as or related terms. The upload format has no column for those, so they are published here but are not in the change-set CSV.</p>`:''}
       ${releaseFormHTML({label:suggestLabel(),stage:null,date:today,history:[],rmLine:lastRmLine()},true)}`,
     onOpen:wireReleaseForm,
@@ -3790,11 +3798,14 @@ repoPublish=async function(){
     terms:sorted.map(r=>({id:r.ID,term:r.Term,definition:r.Definition,source:r.Source,
       termType:r.TermType,focusArea:r.FocusArea,aka:splitMulti(r.AKA),related:splitMulti(r.Related)}))
   },null,0).replace(/\},\{"id"/g,'},\n{"id"');
+  /* A publish empties the draft, not Staging (Perry, 2 Dec 2026): staged term and classification changes are written
+     back as they are, so every browser still sees them for the next version. */
+  const stN=Object.keys(staged).length;
   const empty=JSON.stringify({format:1,app:'mismo-glossary-console',
-    savedAt:new Date().toISOString(),note:'No changes since the last published version.',
-    summary:{added:0,edited:0,removed:0,staged:0,nextVersion:version+1},
+    savedAt:new Date().toISOString(),note:'No changes since the last published version.'+(stN||vocabPending.length?' Staging is kept for the next one.':''),
+    summary:{added:0,edited:0,removed:0,staged:stN,nextVersion:version+1},
     diff:{added:[],edited:[],removed:[]},
-    vocab,vocabLog:[],vocabPending:[],staged:{},resolved,touched:{},releases,version:version+1,fixCount,newCounter});
+    vocab,vocabLog:[],vocabPending,staged,resolved,touched:{},releases,version:version+1,fixCount,newCounter});
   let live={};
   try{ const t=await ghReadFile(REF_PATH); if(t) live=JSON.parse(t); }
   catch(e){ console.warn('reference.json not read before publish:',e); }
@@ -3833,7 +3844,7 @@ async function doPublish(det){
   rel.commit=sha;
   download(`GlossaryChangeSet_${det.label}_${FILE_STAGE[det.stage]}_${stamp()}.csv`, toCSV(rows,CHANGESET_COLS));
   baseline=master.map(r=>({...r}));
-  touched={}; vocabLog=[]; vocabPending=[]; version++;
+  touched={}; vocabLog=[]; version++;   // staged classification changes (vocabPending) stay for the next version (Perry, 2 Dec 2026)
   lastAutoSave=new Date().toISOString();
   lastSavedVocab=JSON.stringify({vocab,refDoc});
   await idbSet('lastAutoSave',lastAutoSave);
