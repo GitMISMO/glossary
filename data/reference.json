@@ -1,6 +1,5 @@
 {
   "focusAreas": {
-    "#Appraisal": "A set of terms typically used in various appraisal forms, for example, agency forms and the GSE's Uniform Appraisal Dataset (UAD).",
     "#ArtificialIntelligence": "A set of terms approved by the MISMO Artificial Intelligence Community of Practice.",
     "#ClosingDisclosure": "A set of terms typically used in loan closing disclosures, for example, the Loan Estimate, Closing Disclosure, or datapoints from the GSE Uniform Closing Dataset (UCD).",
     "#Commercial": "A set of terms, processes or documents as it relates to the mortgage business where the loan is secured by non-residential income producing property.",
@@ -21,9 +20,11 @@
   },
   "termTypes": {
     "Actor": "Represents an individual, entity, or system, or a collection of individuals or entities, or systems. They are often associated with a particular role in the mortgage process.",
+    "Condition": "A condition, or state, often refers to the physical shape, health, or operating quality of a person, object, or system, as well as the surrounding circumstances affecting it.",
     "Data": "Represents data points as documented in the MISMO Logical Data Dictionary (LDD). It also includes items from a third party source (e.g., amounts, dates, calculations, rates, and numbers).",
     "Document": "Record(s) of information, typically in written or digital form, that provides evidence, details, or context about a particular topic, event, or transaction (e.g., Uniform Residential Loan Application).",
     "Event": "Thing that happens, especially one that is of importance (e.g., an act of God; accident; accretion). It occurs at a particular date or time period.",
+    "Feature": "A feature is a distinctive attribute, trait, characteristic, or piece of functionality that makes something noticeable, interesting, or uniquely functional.",
     "Other": "A category for terms that do not fall into one of the other defined category types.",
     "Outcome": "The result of a process whether intended or unintended.",
     "Process": "Represents an action, or actions, to be taken (e.g., Take Loan Application; Underwrite Loan; Close Loan; Origination). A process tends to occur over time.",
